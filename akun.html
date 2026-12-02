@@ -343,6 +343,33 @@
             <p style="margin:0">Setiap bulan, penyewa membayar sewanya melalui Juragan Kos — bukan langsung ke pemilik. Harga yang tampil ke pencari adalah harga dasar dari Bapak/Ibu ditambah margin layanan 10%, ditampilkan sebagai satu harga utuh. Bapak/Ibu tetap menerima harga dasar secara penuh setiap bulan; margin 10% adalah bagian Juragan Kos dan sudah termasuk di dalam harga tampil, bukan potongan dari hak Bapak/Ibu.</p>
           </div>
 
+          <div class="dash-card" style="margin-top:14px">
+            <h3 style="margin:0 0 6px">Rekening Pencairan</h3>
+            <p style="margin:0 0 10px">Bagian Bapak/Ibu — yaitu harga dasar — dari setiap pembayaran penyewa yang terkonfirmasi dicairkan ke rekening ini. Periksa kembali nomor dan nama pemilik rekening sebelum menyimpan; pencairan mengikuti data yang tersimpan di sini.</p>
+            <p id="rekStatus" style="margin:0 0 12px"></p>
+            <form class="pay-form" id="rekForm">
+              <div><label for="rekBank">Bank</label><input id="rekBank" list="daftarBank" maxlength="50" placeholder="cth. BCA" autocomplete="off" /></div>
+              <datalist id="daftarBank">
+                <option value="BCA"></option>
+                <option value="BRI"></option>
+                <option value="Mandiri"></option>
+                <option value="BNI"></option>
+                <option value="BSI"></option>
+                <option value="CIMB Niaga"></option>
+                <option value="Danamon"></option>
+                <option value="Permata"></option>
+                <option value="BTPN / Jenius"></option>
+                <option value="BTN"></option>
+                <option value="OCBC"></option>
+                <option value="Panin"></option>
+              </datalist>
+              <div><label for="rekNorek">Nomor rekening</label><input id="rekNorek" inputmode="numeric" maxlength="30" placeholder="Angka saja" autocomplete="off" /></div>
+              <div><label for="rekNama">Nama pemilik rekening</label><input id="rekNama" maxlength="100" placeholder="Sesuai buku tabungan / m-banking" autocomplete="off" /></div>
+              <button class="btn" type="submit" style="width:100%">Simpan Rekening</button>
+              <p class="pay-note" id="rekMsg" style="margin:10px 0 0"></p>
+            </form>
+          </div>
+
           <div class="dash-stats">
             <div class="stat"><b id="stKos">0</b><span>Kos live</span></div>
             <div class="stat"><b id="stTipe">0</b><span>Tipe kamar live</span></div>
@@ -621,12 +648,14 @@
         Promise.all([
           JK.rpc("kos_saya", { p_token: s.token }),
           JK.rpc("booking_masuk", { p_token: s.token }),
-          JK.rpc("pemasukan_saya", { p_token: s.token })
+          JK.rpc("pemasukan_saya", { p_token: s.token }),
+          JK.rpc("profil_saya", { p_token: s.token })
         ]).then(function (r) {
           if (r[0].hasil === "ok") KOS = r[0].data;
           if (r[1].hasil === "ok") BOOKING = r[1].data;
           if (r[2].hasil === "ok") MASUK = r[2];
           renderStats(); renderKos(); renderBookingMasuk(); renderMasuk();
+          renderRekening(r[3]);
         }).catch(function () { pesanEl($("pageMsg"), "Gagal memuat data dari server.", false); });
       }
 
@@ -849,6 +878,41 @@
           resetFormKos();
           muatSemua();
         }).catch(function (err) { pesanEl($("kosMsg"), err.message || "Gagal menyimpan.", false); });
+      });
+
+      /* ---------- rekening pencairan pemilik ---------- */
+      function renderRekening(p) {
+        if (!p || p.hasil !== "ok") return;
+        var st = $("rekStatus");
+        if (p.no_rekening) {
+          st.innerHTML = "Pencairan masuk ke: <b>" + esc(p.bank || "") + " &bull;&bull;&bull;&bull;" + esc(String(p.no_rekening).slice(-4)) + " a.n. " + esc(p.nama_rekening || "") + "</b>";
+          $("rekBank").value = p.bank || "";
+          $("rekNorek").value = p.no_rekening || "";
+          $("rekNama").value = p.nama_rekening || "";
+        } else {
+          st.innerHTML = "<b style=\"color:#b3261e\">Rekening pencairan belum diisi.</b> Bagian Bapak/Ibu dari pembayaran penyewa yang terkonfirmasi akan tertahan sampai rekening ini diisi.";
+        }
+      }
+
+      $("rekForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var s = JK.sesi(); if (!s) return;
+        var bank = $("rekBank").value.trim();
+        var norek = $("rekNorek").value.replace(/[^0-9]/g, "");
+        var nama = $("rekNama").value.trim();
+        if (!bank) { pesanEl($("rekMsg"), "Nama bank wajib diisi.", false); return; }
+        if (norek.length < 6 || norek.length > 30) { pesanEl($("rekMsg"), "Nomor rekening harus 6–30 digit angka.", false); return; }
+        if (!nama) { pesanEl($("rekMsg"), "Nama pemilik rekening wajib diisi.", false); return; }
+        JK.rpc("simpan_rekening", { p_token: s.token, p_bank: bank, p_no_rekening: norek, p_nama_rekening: nama })
+          .then(function (r) {
+            if (r.hasil === "ok") {
+              pesanEl($("rekMsg"), "Rekening pencairan tersimpan.", true);
+              renderRekening({ hasil: "ok", bank: r.bank, no_rekening: r.no_rekening, nama_rekening: r.nama_rekening });
+            } else {
+              pesanEl($("rekMsg"), r.pesan || "Gagal menyimpan rekening.", false);
+            }
+          })
+          .catch(function () { pesanEl($("rekMsg"), "Gagal menghubungi server. Coba lagi.", false); });
       });
 
       /* ---------- booking masuk & pemasukan pemilik ---------- */
