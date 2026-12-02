@@ -1,9 +1,7 @@
 // ============================================================================
-// JURAGAN KOS — Konfigurasi situs (ISI SAAT DEPLOY, lihat CATATAN-BANGUN.md)
-// Kosongkan = situs berjalan dalam mode contoh (8 listing bawaan, alur demo).
-// Terisi  = situs membaca data asli dari Supabase lewat RPC di schema.sql.
+// JURAGAN KOS — Konfigurasi situs
 // ============================================================================
 window.JK_CONFIG = {
-  SUPABASE_URL: "", // cth: "https://abcdefghijklmnopqrst.supabase.co"
-  ANON_KEY: ""      // anon public key proyek Supabase Juragan Kos
+  SUPABASE_URL: "https://fargrhbijpbkiiggvalw.supabase.co",
+  ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhcmdyaGJpanBia2lpZ2d2YWx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMDIzMjgsImV4cCI6MjExMTc3ODMyOH0.fGInnKQvVMzfkwyb4ztHDHdms3cdY8p5naLM60xhwB0"
 };
