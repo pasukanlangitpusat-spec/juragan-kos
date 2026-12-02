@@ -260,16 +260,16 @@
   <body>
     <header class="topbar">
       <div class="wrap topbar-in">
-        <a class="brand" href="index.html">
+        <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V20h13v-9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-5h4v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
           <span><b>Juragan Kos</b><small>juragankos.web.id</small></span>
         </a>
         <nav class="topnav">
-          <a href="index.html#daftar-kos">Cari Kos</a>
+          <a href="/#daftar-kos">Cari Kos</a>
           <a href="akun.html">Akun Saya</a>
-          <a class="cta" href="index.html">Situs Publik</a>
+          <a class="cta" href="/">Situs Publik</a>
         </nav>
       </div>
     </header>
@@ -494,7 +494,7 @@
         // Ada Sewa & Bayar yang tertunda dari situs publik? Pencari lanjut ke sana.
         if (res.peran === "pencari") {
           try {
-            if (sessionStorage.getItem("jk_return")) { window.location.href = "index.html"; return; }
+            if (sessionStorage.getItem("jk_return")) { window.location.href = "/"; return; }
           } catch (e) {}
         }
         mulai();
@@ -545,7 +545,7 @@
       function renderBooking() {
         var box = $("myBookings");
         if (!BOOKING.length) {
-          box.innerHTML = '<div class="dash-card" style="color:var(--muted)">Belum ada booking. Cari kos di <a href="index.html#daftar-kos">situs publik</a>, buka detailnya, lalu ketuk <b>Sewa &amp; Bayar</b> pada tipe kamar yang dipilih.</div>';
+          box.innerHTML = '<div class="dash-card" style="color:var(--muted)">Belum ada booking. Cari kos di <a href="/#daftar-kos">situs publik</a>, buka detailnya, lalu ketuk <b>Sewa &amp; Bayar</b> pada tipe kamar yang dipilih.</div>';
           return;
         }
         box.innerHTML = BOOKING.map(function (b) {
@@ -600,7 +600,7 @@
             '<b>' + esc(f.nama) + '</b>' +
             '<div style="color:var(--muted);font-size:.88rem">' + esc(f.area || "") + '</div>' +
             '<div style="margin-top:6px">' + (harga ? '<small style="display:block;font-weight:700;color:var(--muted)">Mulai dari</small><b>' + JK.rpFull(harga) + '</b> <small>/bulan</small>' : '') + '</div>' +
-            '<a class="btn-detail" href="index.html#daftar-kos" style="display:inline-block;margin-top:10px;text-decoration:none">Lihat di daftar kos</a>' +
+            '<a class="btn-detail" href="/#daftar-kos" style="display:inline-block;margin-top:10px;text-decoration:none">Lihat di daftar kos</a>' +
           '</div>';
         }).join("");
       }
